@@ -1,7 +1,14 @@
-import os, json
+import os, json, string
 class scanner():
     def __init__(self):
-        self.ToBeScanned = ["E:\\"]
+
+        drives = []
+        for letter in string.ascii_uppercase:
+            drive = f"{letter}:\\"
+            if os.path.exists(drive):
+                drives.append(drive)
+
+        self.ToBeScanned = drives
         self.Scanned = []
         self.Files = []
 
