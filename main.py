@@ -48,64 +48,81 @@ class ImageViewer:
         oldCount = self.LoadedImageCount
         while len(self.ImageList) != 0:
             i = self.ImageList.pop(0)
-            try:
-                print("loading images", self.LoadedImageCount)
-
-                NewImage = Image.open(i)
-
-                MaxImageWidth = 1200
-                MaxImageHight = 800
-
-                if NewImage.height > MaxImageHight:
-                    ScaleFactor = MaxImageHight / NewImage.height
-                    NewImage = ImageTk.PhotoImage(
-                        NewImage.resize((int(NewImage.width * ScaleFactor), MaxImageHight))
-                    )
-
-                elif NewImage.width > MaxImageWidth:
-                    ScaleFactor = MaxImageWidth / NewImage.width
-                    NewImage = ImageTk.PhotoImage(
-                        NewImage.resize((MaxImageWidth, int(NewImage.height * ScaleFactor)))
-                    )
-
-                else:
-                    NewImage = ImageTk.PhotoImage(NewImage)
-
-                self.OpneImageList[self.LoadedImageCount] = [NewImage, i]
-                self.LoadedImageCount+= 1
-            except Exception as e:
-                print(e)
+            if i not in self.ignoreFileList:
+                self.LoadImage(i)
 
             if self.LoadedImageCount-oldCount == wanted:
                 break
         
+    def LoadImage(self, i):
+        try:
+            # print("loading images", self.LoadedImageCount)
+            
+            NewImage = Image.open(i)
+
+            MaxImageWidth = 1200
+            MaxImageHight = 800
+
+            if NewImage.height > MaxImageHight:
+                ScaleFactor = MaxImageHight / NewImage.height # dont remove this im not sure why but it wont work if you condence it 
+                NewImage = ImageTk.PhotoImage(
+                    NewImage.resize((int(NewImage.width * ScaleFactor), MaxImageHight))
+                )
+
+            elif NewImage.width > MaxImageWidth:
+                ScaleFactor = MaxImageWidth / NewImage.width # dont remove this im not sure why but it wont work if you condence it 
+                NewImage = ImageTk.PhotoImage(
+                    NewImage.resize((MaxImageWidth, int(NewImage.height * ScaleFactor)))
+                )
+
+            else:
+                NewImage = ImageTk.PhotoImage(NewImage)
+
+            self.OpneImageList[self.LoadedImageCount] = [NewImage, i]
+            self.LoadedImageCount += 1
+
+        except:
+            pass
+
 
     def ButtonPress(self, ViewedImageNum):
 
         try:
-            self.label.pack_forget()
-        except Exception as e:
+            self.ActiveImage.place_forget()
+            self.LabelButtons.pack_forget()
+            self.ControlButtons.pack_forget()
+        except:
             pass
-            
+
+
         try:
-            self.label = Label(self.root, image=self.OpneImageList[ViewedImageNum-1][0])
-            self.label.pack(anchor="center")
+            self.ActiveImage = Label(self.root, image=self.OpneImageList[ViewedImageNum-1][0])
+            self.ActiveImage.place(relx=0.0, rely=0.0, anchor="nw")
         except Exception as e:
-            print (e)
+            print ("unable to find image", e)
             print(self.OpneImageList[ViewedImageNum-1])
 
 
-        self.BaseButtonFrame.pack_forget()
-        self.BaseButtonFrame = Frame(self.root)
-        self.BaseButtonFrame.pack(side=BOTTOM, fill=X) 
-        
-        self.FWDButton = Button(self.BaseButtonFrame, text="Forward", command=lambda: self.ButtonPress(ViewedImageNum+1), state=DISABLED if ViewedImageNum == len(self.OpneImageList) else NORMAL )
-        self.ExitButton = Button(self.BaseButtonFrame, text="Exit", command=self.root.quit)
-        self.BackButton = Button(self.BaseButtonFrame, text="Back", command=lambda: self.ButtonPress(ViewedImageNum-1), state=DISABLED if ViewedImageNum == 1 else NORMAL)
 
+        self.LabelButtons = Frame(self.root, width=500)
+        self.LabelButtons.pack(side="right",  anchor="ne") 
+        
+        self.BackButton = Button(self.LabelButtons, text="Ignore", command=lambda: self.ButtonPress(ViewedImageNum-1), state=DISABLED if ViewedImageNum == 1 else NORMAL)
+        self.BackButton.pack(side=TOP, anchor=N)
+        
+
+        self.ControlButtons = Frame(self.root)
+        self.ControlButtons.pack(side=BOTTOM, fill=X) 
+        
+        self.BackButton = Button(self.ControlButtons, text="Back", command=lambda: self.ButtonPress(ViewedImageNum-1), state=DISABLED if ViewedImageNum == 1 else NORMAL)
         self.BackButton.pack(side=LEFT, padx=5, pady=5, expand=True, fill=X)
+        
+        self.ExitButton = Button(self.ControlButtons, text="Exit", command=self.root.quit)
         self.ExitButton.pack(side=LEFT, padx=5, pady=5, expand=True, fill=X)
+
+        self.FWDButton = Button(self.ControlButtons, text="Forward", command=lambda: self.ButtonPress(ViewedImageNum+1), state=DISABLED if ViewedImageNum == len(self.OpneImageList) else NORMAL )
         self.FWDButton.pack(side=LEFT, padx=5, pady=5, expand=True, fill=X)
+
 
         self.GetMoreImages(1)
 
