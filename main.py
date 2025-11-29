@@ -35,25 +35,37 @@ class ImageViewer:
         try:
             with open("JsonDump\\IgnoredFiles.json", "r") as f:
                 self.ignoreFileList = json.load(f)
+                print (self.ignoreFileList)
         except:
             with open("JsonDump\\IgnoredFiles.json", "w") as f:
                 json.dump([], f)
 
     def AddIgnoredFiles(self, file):
-        self.ignoreFileList.append(file)
-        with open("JsonDump\\IgnoredFiles.json", "r") as f:
-            json.dump(ignoreFileList, f)
+        FileDir = self.OpneImageList[file][1]
+        print ("adding ignore file", FileDir)
+        self.ignoreFileList.append(FileDir)
+
+        # print (self.ignoreFileList)
+        with open("JsonDump\\IgnoredFiles.json", "w") as f:
+            json.dump(self.ignoreFileList, f)
+        
+        oldCount = self.LoadedImageCount
+        self.LoadedImageCount = 0
+        self.GetMoreImages(oldCount)
+        self.ButtonPress(file)
 
     def GetMoreImages(self, wanted):
         oldCount = self.LoadedImageCount
         while len(self.ImageList) != 0:
             i = self.ImageList.pop(0)
             if i not in self.ignoreFileList:
+                # print (i)
                 self.LoadImage(i)
 
             if self.LoadedImageCount-oldCount == wanted:
                 break
-        
+
+
     def LoadImage(self, i):
         try:
             # print("loading images", self.LoadedImageCount)
@@ -91,6 +103,7 @@ class ImageViewer:
             self.ActiveImage.place_forget()
             self.LabelButtons.pack_forget()
             self.ControlButtons.pack_forget()
+            self.ActiveImageText.place_forget()
         except:
             pass
 
@@ -98,17 +111,20 @@ class ImageViewer:
         try:
             self.ActiveImage = Label(self.root, image=self.OpneImageList[ViewedImageNum-1][0])
             self.ActiveImage.place(relx=0.0, rely=0.0, anchor="nw")
+            self.ActiveImageText = Label(self.root, text=self.OpneImageList[ViewedImageNum-1][1])
+            self.ActiveImageText.place(relx=0.0, rely=0.0, anchor="nw")
+            print ("viewing", self.OpneImageList[ViewedImageNum-1][1])
         except Exception as e:
             print ("unable to find image", e)
-            print(self.OpneImageList[ViewedImageNum-1])
+            # print(self.OpneImageList[ViewedImageNum-1])
 
 
 
         self.LabelButtons = Frame(self.root, width=500)
         self.LabelButtons.pack(side="right",  anchor="ne") 
         
-        self.BackButton = Button(self.LabelButtons, text="Ignore", command=lambda: self.ButtonPress(ViewedImageNum-1), state=DISABLED if ViewedImageNum == 1 else NORMAL)
-        self.BackButton.pack(side=TOP, anchor=N)
+        self.Ignore = Button(self.LabelButtons, text="Ignore", command=lambda: self.AddIgnoredFiles(ViewedImageNum-1))
+        self.Ignore.pack(side=TOP, anchor=N)
         
 
         self.ControlButtons = Frame(self.root)
