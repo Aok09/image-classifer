@@ -33,12 +33,29 @@ class ImageViewer:
     def GetMoreImages(self, wanted):
         oldCount = self.LoadedImageCount
         while len(self.ImageList) != 0:
-            i = self.ImageList.pop(random.randint(0, len(self.ImageList)))
+            i = self.ImageList.pop(random.randint(0, len(self.ImageList)-1))
             try:
                 print("loading images", self.LoadedImageCount)
+
                 NewImage = Image.open(i)
 
-                NewImage = ImageTk.PhotoImage(NewImage.resize((700, int(700 * NewImage.height / NewImage.width))))
+                MaxImageWidth = 1200
+                MaxImageHight = 800
+
+                if NewImage.height > MaxImageHight:
+                    ScaleFactor = MaxImageHight / NewImage.height
+                    NewImage = ImageTk.PhotoImage(
+                        NewImage.resize((int(NewImage.width * ScaleFactor), MaxImageHight))
+                    )
+
+                elif NewImage.width > MaxImageWidth:
+                    ScaleFactor = MaxImageWidth / NewImage.width
+                    NewImage = ImageTk.PhotoImage(
+                        NewImage.resize((MaxImageWidth, int(NewImage.height * ScaleFactor)))
+                    )
+
+                else:
+                    NewImage = ImageTk.PhotoImage(NewImage)
 
                 self.OpneImageList[self.LoadedImageCount] = NewImage
                 self.LoadedImageCount+= 1
@@ -48,31 +65,34 @@ class ImageViewer:
             if self.LoadedImageCount-oldCount == wanted:
                 break
         
-        
 
-
-    def forward(self, img_no):
-
+    def forward(self, ViewedImageNum):
 
         self.label.pack_forget()
 
-        self.label = Label(self.root, image=self.OpneImageList[img_no-1])
-        self.label.pack(anchor="center")
+        try:
+            self.label = Label(self.root, image=self.OpneImageList[ViewedImageNum-1])
+            self.label.pack(anchor="center")
+        except Exception as e:
+            print (e)
+            print(self.OpneImageList[ViewedImageNum-1])
 
 
         self.BaseButtonFrame.pack_forget()
         self.BaseButtonFrame = Frame(self.root)
         self.BaseButtonFrame.pack(side=BOTTOM, fill=X) 
-        self.button_forward = Button(self.BaseButtonFrame, text="Forward", command=lambda: self.forward(img_no+1), state=DISABLED if img_no == len(self.OpneImageList) else NORMAL )
-        self.button_exit = Button(self.BaseButtonFrame, text="Exit", command=self.root.quit)
-        self.button_back = Button(self.BaseButtonFrame, text="Back", command=lambda: self.back(img_no-1), state=DISABLED if img_no == 1 else NORMAL)
-        self.button_back.pack(side=LEFT, padx=5, pady=5, expand=True, fill=X)
-        self.button_exit.pack(side=LEFT, padx=5, pady=5, expand=True, fill=X)
-        self.button_forward.pack(side=LEFT, padx=5, pady=5, expand=True, fill=X)
+        
+        self.FWDButton = Button(self.BaseButtonFrame, text="Forward", command=lambda: self.forward(ViewedImageNum+1), state=DISABLED if ViewedImageNum == len(self.OpneImageList) else NORMAL )
+        self.ExitButton = Button(self.BaseButtonFrame, text="Exit", command=self.root.quit)
+        self.BackButton = Button(self.BaseButtonFrame, text="Back", command=lambda: self.back(ViewedImageNum-1), state=DISABLED if ViewedImageNum == 1 else NORMAL)
+
+        self.BackButton.pack(side=LEFT, padx=5, pady=5, expand=True, fill=X)
+        self.ExitButton.pack(side=LEFT, padx=5, pady=5, expand=True, fill=X)
+        self.FWDButton.pack(side=LEFT, padx=5, pady=5, expand=True, fill=X)
 
         self.GetMoreImages(1)
 
-    def back(self, img_no):
+    def back(self, ViewedImageNum):
 
 
         self.label.pack_forget()
@@ -81,32 +101,33 @@ class ImageViewer:
         self.BaseButtonFrame = Frame(self.root)
         self.BaseButtonFrame.pack(side=BOTTOM, fill=X) 
         
-        self.label = Label(image=self.OpneImageList[img_no - 1])
+        self.label = Label(image=self.OpneImageList[ViewedImageNum - 1])
         self.label.pack(anchor="center")
 
 
-        self.button_forward = Button(self.BaseButtonFrame, text="Forward", command=lambda: self.forward(img_no+1), state=DISABLED if img_no == len(self.OpneImageList) else NORMAL )
-        self.button_exit = Button(self.BaseButtonFrame, text="Exit", command=self.root.quit)
-        self.button_back = Button(self.BaseButtonFrame, text="Back", command=lambda: self.back(img_no-1), state=DISABLED if img_no == 1 else NORMAL)
+        self.FWDButton = Button(self.BaseButtonFrame, text="Forward", command=lambda: self.forward(ViewedImageNum+1), state=DISABLED if ViewedImageNum == len(self.OpneImageList) else NORMAL )
+        self.ExitButton = Button(self.BaseButtonFrame, text="Exit", command=self.root.quit)
+        self.BackButton = Button(self.BaseButtonFrame, text="Back", command=lambda: self.back(ViewedImageNum-1), state=DISABLED if ViewedImageNum == 1 else NORMAL)
 
 
-        self.button_back.pack(side=LEFT, padx=5, pady=5, expand=True, fill=X)
-        self.button_exit.pack(side=LEFT, padx=5, pady=5, expand=True, fill=X)
-        self.button_forward.pack(side=LEFT, padx=5, pady=5, expand=True, fill=X)
+        self.BackButton.pack(side=LEFT, padx=5, pady=5, expand=True, fill=X)
+        self.ExitButton.pack(side=LEFT, padx=5, pady=5, expand=True, fill=X)
+        self.FWDButton.pack(side=LEFT, padx=5, pady=5, expand=True, fill=X)
 
 
     def start(self):
         self.GetMoreImages(5)
+        print (self.LoadedImageCount)
         self.label = Label(self.root, image=self.OpneImageList[0])
         self.label.pack(anchor="center")
 
-        self.button_back = Button(self.BaseButtonFrame, text="Back", command=lambda: self.back(1))
-        self.button_exit = Button(self.BaseButtonFrame, text="Exit", command=self.root.quit)
-        self.button_forward = Button(self.BaseButtonFrame, text="Forward", command=lambda: self.forward(1))
+        self.BackButton = Button(self.BaseButtonFrame, text="Back", command=lambda: self.back(1))
+        self.ExitButton = Button(self.BaseButtonFrame, text="Exit", command=self.root.quit)
+        self.FWDButton = Button(self.BaseButtonFrame, text="Forward", command=lambda: self.forward(1))
 
-        self.button_back.pack(side=LEFT, padx=5, pady=5, expand=True, fill=X)
-        self.button_exit.pack(side=LEFT, padx=5, pady=5, expand=True, fill=X)
-        self.button_forward.pack(side=LEFT, padx=5, pady=5, expand=True, fill=X)
+        self.BackButton.pack(side=LEFT, padx=5, pady=5, expand=True, fill=X)
+        self.ExitButton.pack(side=LEFT, padx=5, pady=5, expand=True, fill=X)
+        self.FWDButton.pack(side=LEFT, padx=5, pady=5, expand=True, fill=X)
 
 
 def main():
